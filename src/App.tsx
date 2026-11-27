@@ -24,8 +24,9 @@ import {
 } from "lucide-react";
 
 type PackageKey = "landing" | "standard" | "premium" | "business";
+type ProjectTypeId = "landing" | "portfolio" | "cms" | "ecommerce" | "custom";
 type ProjectType = {
-  id: string;
+  id: ProjectTypeId;
   key: PackageKey;
   label: string;
   description: string;
@@ -45,16 +46,17 @@ type FeatureOption = {
   id: string;
   name: string;
   category: string;
+  description: string;
   price: number;
-  includedFor?: PackageKey[];
+  includedIn: ProjectTypeId[];
 };
 
 const projectTypes: ProjectType[] = [
   { id: "landing", key: "landing", label: "Landing page", description: "A focused page that converts", icon: FileText, minPages: 1 },
-  { id: "standard", key: "standard", label: "Company / portfolio", description: "A polished site for your business", icon: Globe2, minPages: 2 },
-  { id: "premium", key: "premium", label: "CMS / blog / catalog", description: "Content you can manage yourself", icon: Layers3, minPages: 4 },
-  { id: "business", key: "business", label: "E-commerce / booking / app", description: "A custom system built around you", icon: Code2, minPages: 7 },
-  { id: "custom-system", key: "business", label: "Custom System", description: "A tailored system for your workflow", icon: Settings2, minPages: 7 },
+  { id: "portfolio", key: "standard", label: "Company / portfolio", description: "A polished site for your business", icon: Globe2, minPages: 2 },
+  { id: "cms", key: "premium", label: "CMS / blog / catalog", description: "Content you can manage yourself", icon: Layers3, minPages: 4 },
+  { id: "ecommerce", key: "business", label: "E-commerce / booking / app", description: "A custom system built around you", icon: Code2, minPages: 7 },
+  { id: "custom", key: "business", label: "Custom System", description: "A tailored system for your workflow", icon: Settings2, minPages: 7 },
 ];
 
 const packages: Record<PackageKey, PackageInfo> = {
@@ -98,53 +100,121 @@ const packages: Record<PackageKey, PackageInfo> = {
 
 const featureCategories = [
   "Booking, Shopping & Payments",
-  "User Accounts & Community",
-  "Content, Search & Discovery",
+  "User Accounts & Authentication",
+  "Content, CMS & Discovery",
   "Customer Support & Communication",
   "Interactive Tools & Engagement",
+  "Design, UI & Media Enhancements",
+  "SEO, Marketing & Social Integration",
+  "Analytics, Tracking & Performance",
+  "Admin, Database & Operations",
+  "Security, Compliance & Integrations",
 ];
 
 const featureCatalog: FeatureOption[] = [
-  { id: "booking-calendar", name: "Online booking calendar", category: featureCategories[0], price: 250_000, includedFor: ["business"] },
-  { id: "availability-rules", name: "Advanced availability & time-slot rules", category: featureCategories[0], price: 120_000 },
-  { id: "booking-reminders", name: "Booking confirmations & reminders", category: featureCategories[0], price: 120_000 },
-  { id: "product-catalog", name: "Product catalog & variants", category: featureCategories[0], price: 250_000, includedFor: ["business"] },
-  { id: "shopping-cart", name: "Shopping cart", category: featureCategories[0], price: 180_000, includedFor: ["business"] },
-  { id: "checkout", name: "Checkout flow", category: featureCategories[0], price: 180_000, includedFor: ["business"] },
-  { id: "payment-gateway", name: "Online payment gateway integration", category: featureCategories[0], price: 300_000 },
-  { id: "order-tracking", name: "Order status tracking & history", category: featureCategories[0], price: 150_000 },
-  { id: "account-login", name: "Customer registration & login", category: featureCategories[1], price: 150_000 },
-  { id: "customer-profile", name: "Customer profile & address management", category: featureCategories[1], price: 100_000 },
-  { id: "account-recovery", name: "Email verification & password recovery", category: featureCategories[1], price: 80_000 },
-  { id: "member-content", name: "Member-only content access", category: featureCategories[1], price: 150_000 },
-  { id: "reviews", name: "Customer reviews & ratings", category: featureCategories[1], price: 120_000 },
-  { id: "community-comments", name: "Community comments & discussions", category: featureCategories[1], price: 150_000 },
-  { id: "wishlist", name: "Wishlist & saved favorites", category: featureCategories[1], price: 80_000 },
-  { id: "staff-roles", name: "Staff roles & permissions", category: featureCategories[1], price: 150_000 },
-  { id: "cms-pages", name: "CMS-managed content pages", category: featureCategories[2], price: 250_000, includedFor: ["premium"] },
-  { id: "blog-publishing", name: "Blog & article publishing", category: featureCategories[2], price: 180_000, includedFor: ["premium"] },
-  { id: "site-search", name: "Site-wide search", category: featureCategories[2], price: 120_000 },
-  { id: "category-browsing", name: "Category browsing & filters", category: featureCategories[2], price: 100_000 },
-  { id: "advanced-filters", name: "Advanced filters & sorting", category: featureCategories[2], price: 150_000 },
-  { id: "multilingual", name: "Multilingual content selector", category: featureCategories[2], price: 250_000 },
-  { id: "image-gallery", name: "Interactive image gallery & lightbox", category: featureCategories[2], price: 100_000 },
-  { id: "advanced-seo", name: "Advanced SEO & social sharing previews", category: featureCategories[2], price: 120_000 },
-  { id: "lead-form", name: "Contact & lead capture form", category: featureCategories[3], price: 80_000, includedFor: ["landing", "standard"] },
-  { id: "live-chat", name: "Live chat widget", category: featureCategories[3], price: 100_000 },
-  { id: "faq", name: "Interactive FAQ section", category: featureCategories[3], price: 50_000 },
-  { id: "messenger-contact", name: "WhatsApp / Messenger quick contact", category: featureCategories[3], price: 50_000 },
-  { id: "email-notifications", name: "Automated email notifications", category: featureCategories[3], price: 100_000 },
-  { id: "support-tickets", name: "Customer support ticket workflow", category: featureCategories[3], price: 250_000 },
-  { id: "newsletter", name: "Newsletter signup integration", category: featureCategories[3], price: 80_000 },
-  { id: "feedback-surveys", name: "Feedback & survey forms", category: featureCategories[3], price: 100_000 },
-  { id: "testimonials", name: "Testimonial carousel", category: featureCategories[4], price: 50_000 },
-  { id: "maps-directions", name: "Interactive map & directions", category: featureCategories[4], price: 80_000 },
-  { id: "quote-calculator", name: "Custom price / quote calculator", category: featureCategories[4], price: 200_000 },
-  { id: "file-upload", name: "File upload & document submission", category: featureCategories[4], price: 150_000 },
-  { id: "resource-library", name: "Downloadable resource library", category: featureCategories[4], price: 100_000 },
-  { id: "social-feed", name: "Embedded social media feed", category: featureCategories[4], price: 80_000 },
-  { id: "event-calendar", name: "Event calendar & RSVP", category: featureCategories[4], price: 150_000 },
-  { id: "analytics-dashboard", name: "Analytics dashboard & data charts", category: featureCategories[4], price: 300_000 },
+  { id: "product-catalog", name: "Product Catalog & Grid", category: featureCategories[0], description: "Display products with images, variants, and pricing", price: 120_000, includedIn: ["ecommerce", "custom"] },
+  { id: "shopping-cart", name: "Shopping Cart & Checkout Flow", category: featureCategories[0], description: "Full cart drawer, order review, and guest checkout", price: 150_000, includedIn: ["ecommerce", "custom"] },
+  { id: "kbzpay-wavepay", name: "KBZPay & WavePay Integration", category: featureCategories[0], description: "Manual or automated local mobile wallet payment proofs/QR", price: 100_000, includedIn: ["ecommerce", "custom"] },
+  { id: "booking-calendar", name: "Appointment & Service Booking", category: featureCategories[0], description: "Date/time slot picker with automated reservation schedule", price: 150_000, includedIn: ["ecommerce", "custom"] },
+  { id: "discount-coupons", name: "Discount Codes & Promo Coupons", category: featureCategories[0], description: "Percentage or fixed-amount discount codes at checkout", price: 50_000, includedIn: ["custom"] },
+  { id: "order-tracking", name: "Order Status Tracking", category: featureCategories[0], description: "Public tracking page for customers by order phone/ID", price: 80_000, includedIn: ["ecommerce", "custom"] },
+  { id: "shipping-calc", name: "Regional Shipping Fee Calculator", category: featureCategories[0], description: "Auto-calculates delivery rates by township/state", price: 60_000, includedIn: ["ecommerce", "custom"] },
+  { id: "pos-inventory-sync", name: "Basic Inventory / Stock Counters", category: featureCategories[0], description: "Low-stock badges and automatic out-of-stock limits", price: 80_000, includedIn: ["ecommerce", "custom"] },
+  { id: "pdf-invoice-gen", name: "Automated PDF Invoices", category: featureCategories[0], description: "Auto-generated downloadable PDF invoice per order", price: 80_000, includedIn: ["custom"] },
+  { id: "deposit-partial-pay", name: "Partial / Deposit Payment Option", category: featureCategories[0], description: "Charge 50% deposit with remaining balance on delivery", price: 70_000, includedIn: ["custom"] },
+  { id: "user-auth", name: "User Registration & Login", category: featureCategories[1], description: "Email and password account creation with secure sessions", price: 120_000, includedIn: ["custom"] },
+  { id: "social-login", name: "Google / Facebook Sign-In", category: featureCategories[1], description: "One-click OAuth authentication for rapid user onboarding", price: 80_000, includedIn: ["custom"] },
+  { id: "password-reset", name: "Self-Service Password Reset", category: featureCategories[1], description: "Automated email link for password recovery", price: 50_000, includedIn: ["custom"] },
+  { id: "user-profiles", name: "Customer Profile & Address Book", category: featureCategories[1], description: "Saved shipping details and personal info management", price: 70_000, includedIn: ["ecommerce", "custom"] },
+  { id: "role-permissions", name: "Role-Based Permissions (RBAC)", category: featureCategories[1], description: "Separate admin, editor, staff, and customer view permissions", price: 150_000, includedIn: ["custom"] },
+  { id: "customer-order-history", name: "Order & Booking History Portal", category: featureCategories[1], description: "Logged-in users can view past invoices and status", price: 80_000, includedIn: ["ecommerce", "custom"] },
+  { id: "wishlist-system", name: "Saved Wishlist / Favorites", category: featureCategories[1], description: "Allow customers to bookmark items for later purchase", price: 50_000, includedIn: [] },
+  { id: "email-verification", name: "Email Verification Flow", category: featureCategories[1], description: "Prevent fake signups with automated email verification links", price: 60_000, includedIn: ["custom"] },
+  { id: "multi-session-mgmt", name: "Active Session & Security Control", category: featureCategories[1], description: "Users can view active logins and log out remotely", price: 90_000, includedIn: ["custom"] },
+  { id: "activity-logs", name: "User Audit & Activity Log", category: featureCategories[1], description: "Timestamped history of logins, edits, and actions", price: 120_000, includedIn: ["custom"] },
+  { id: "cms-articles", name: "Blog & Article Manager", category: featureCategories[2], description: "Publish, edit, and organize articles with rich text editor", price: 120_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "category-tagging", name: "Dynamic Categories & Tagging", category: featureCategories[2], description: "Taxonomy system for organizing content and items", price: 50_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "live-search", name: "Instant Keyword Search", category: featureCategories[2], description: "Fast real-time search with instant dropdown previews", price: 80_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "facets-filter", name: "Multi-Attribute Filtering & Sorting", category: featureCategories[2], description: "Filter by price, date, category, and popularity", price: 90_000, includedIn: ["ecommerce", "custom"] },
+  { id: "multilingual-en-my", name: "Bilingual Switcher (EN / Myanmar)", category: featureCategories[2], description: "Complete language toggle with Zawgyi/Unicode support", price: 120_000, includedIn: [] },
+  { id: "faq-accordion", name: "FAQ Interactive Accordion", category: featureCategories[2], description: "Clean expandable questions section with schema markup", price: 40_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "portfolio-gallery", name: "Filterable Project Gallery / Lightbox", category: featureCategories[2], description: "Categorized grid with full-screen zoomable lightbox", price: 70_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "testimonials-slider", name: "Client Reviews & Testimonials Carousel", category: featureCategories[2], description: "Touch-friendly carousel with star ratings and photos", price: 40_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "document-downloads", name: "Resource / PDF Download Vault", category: featureCategories[2], description: "Protected or public brochures and file download links", price: 50_000, includedIn: ["cms", "custom"] },
+  { id: "rss-news-feed", name: "RSS / News Feed Syndication", category: featureCategories[2], description: "Automated feeds for subscribers and content distribution", price: 40_000, includedIn: [] },
+  { id: "viber-telegram-cta", name: "Floating Viber & Telegram Chat Buttons", category: featureCategories[3], description: "One-tap direct chat launch for fast local response", price: 30_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "whatsapp-click", name: "WhatsApp Direct Chat Widget", category: featureCategories[3], description: "Direct click-to-chat button with pre-filled greeting", price: 30_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "lead-capture-form", name: "Custom Lead & Inquiry Form", category: featureCategories[3], description: "Form with validation, spam protection, and email alerts", price: 50_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "interactive-quote-form", name: "Multi-Step Quotation Form", category: featureCategories[3], description: "Wizard form asking specific project needs to qualify leads", price: 90_000, includedIn: [] },
+  { id: "newsletter-signup", name: "Email Newsletter Subscription Box", category: featureCategories[3], description: "Collect emails synced with Mailchimp or database", price: 40_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "live-chat-crisp", name: "Live Chat Widget (Crisp / Tawk.to)", category: featureCategories[3], description: "Embed real-time customer support chat on all pages", price: 50_000, includedIn: [] },
+  { id: "automated-autoresponder", name: "Instant Email Autoresponder", category: featureCategories[3], description: "Immediate branded thank-you email sent upon submission", price: 40_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "click-to-call", name: "One-Tap Phone & Location Map", category: featureCategories[3], description: "Clickable phone call links and embedded interactive Google Map", price: 30_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "announcement-bar", name: "Top Notification & Promo Banner", category: featureCategories[3], description: "Dismissible marquee/banner for announcements and deals", price: 30_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "feedback-rating-widget", name: "Customer Satisfaction Feedback Form", category: featureCategories[3], description: "Quick 1-5 star emoji rating popup after service", price: 50_000, includedIn: [] },
+  { id: "cost-calculator", name: "Interactive Price & Cost Calculator", category: featureCategories[4], description: "Dynamic slider-based cost estimator with live total", price: 120_000, includedIn: ["custom"] },
+  { id: "interactive-quiz", name: "Lead Qualification Quiz / Assessment", category: featureCategories[4], description: "Multi-step quiz that recommends tailored packages", price: 100_000, includedIn: [] },
+  { id: "roi-savings-calc", name: "ROI / Financial Savings Calculator", category: featureCategories[4], description: "Calculate client savings or returns based on custom inputs", price: 90_000, includedIn: [] },
+  { id: "before-after-slider", name: "Before / After Visual Image Comparison", category: featureCategories[4], description: "Interactive image slider showing makeover or results", price: 50_000, includedIn: [] },
+  { id: "interactive-timeline", name: "Company Milestones & Roadmap Timeline", category: featureCategories[4], description: "Animated vertical or horizontal interactive history", price: 50_000, includedIn: ["portfolio", "custom"] },
+  { id: "team-bios-modal", name: "Interactive Team Grid with Bio Modals", category: featureCategories[4], description: "Clean profile cards with popup biographies and social links", price: 50_000, includedIn: ["portfolio", "cms", "custom"] },
+  { id: "pricing-toggle-table", name: "Monthly / Annual Pricing Toggle Table", category: featureCategories[4], description: "Comparison matrix with switchable billing cycles", price: 60_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "countdown-timer", name: "Event / Flash-Sale Countdown Timer", category: featureCategories[4], description: "Live countdown clock driving urgency for promotions", price: 40_000, includedIn: [] },
+  { id: "interactive-map-branches", name: "Multi-Branch Store Locator Map", category: featureCategories[4], description: "Interactive map with pins, opening hours, and directions", price: 80_000, includedIn: ["ecommerce", "custom"] },
+  { id: "poll-voting-widget", name: "Community Poll & Live Voting Widget", category: featureCategories[4], description: "Interactive polling with instant percentage visualization", price: 60_000, includedIn: [] },
+  { id: "responsive-mobile", name: "Mobile-First Fluid Responsive Design", category: featureCategories[5], description: "Flawless layout across phones, tablets, and desktops", price: 70_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "dark-light-mode", name: "Dark & Light Mode Theme Switcher", category: featureCategories[5], description: "System-synced or user-toggled dark mode palette", price: 60_000, includedIn: [] },
+  { id: "smooth-animations", name: "Framer Motion / Micro-Interactions", category: featureCategories[5], description: "Smooth entrance effects, hover states, and transitions", price: 60_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "custom-brand-styling", name: "Bespoke Brand Color & Typography System", category: featureCategories[5], description: "Tailored styling matching client brand guidelines exactly", price: 60_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "video-embed-lightbox", name: "Video Background or Lightbox Player", category: featureCategories[5], description: "Hero video backgrounds and popup YouTube/Vimeo modals", price: 50_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "mega-menu-nav", name: "Multi-Column Desktop Mega Menu", category: featureCategories[5], description: "Organized multi-tier dropdown navigation for large sites", price: 80_000, includedIn: ["ecommerce", "custom"] },
+  { id: "sticky-header-progress", name: "Sticky Header with Scroll Reading Bar", category: featureCategories[5], description: "Persistent header navigation with scroll progress line", price: 40_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "custom-404-page", name: "Custom Branded 404 & Error Pages", category: featureCategories[5], description: "Helpful error page with search bar and top link suggestions", price: 30_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "image-webp-optimization", name: "Next-Gen WebP Image Compression", category: featureCategories[5], description: "Auto-compressed modern image formats for ultra-fast load", price: 50_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "skeleton-loaders", name: "Skeleton Loading Screens & Shimmers", category: featureCategories[5], description: "Polished placeholder skeletons during data fetching", price: 60_000, includedIn: ["custom"] },
+  { id: "meta-seo-setup", name: "Comprehensive On-Page Meta SEO", category: featureCategories[6], description: "Title, meta description, and canonical tags optimization", price: 60_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "open-graph-social", name: "Open Graph & Social Share Cards", category: featureCategories[6], description: "Rich preview images and titles when shared on Facebook/Viber", price: 40_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "schema-org-jsonld", name: "Schema.org Rich Snippets (JSON-LD)", category: featureCategories[6], description: "Structured data for business, reviews, products, and FAQs", price: 70_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "dynamic-sitemap-xml", name: "Automated XML Sitemap & Robots.txt", category: featureCategories[6], description: "Auto-updating sitemap for search engine crawlers", price: 40_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "google-search-console", name: "Google Search Console Indexing Setup", category: featureCategories[6], description: "Verification and submission of site for Google indexing", price: 50_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "social-share-buttons", name: "One-Click Social Sharing Buttons", category: featureCategories[6], description: "Easy sharing to Facebook, Telegram, Viber, and LinkedIn", price: 30_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "social-feed-embed", name: "Live Facebook / Instagram Feed Embed", category: featureCategories[6], description: "Display latest social media photo grid on website", price: 60_000, includedIn: [] },
+  { id: "qr-code-generator", name: "Custom QR Code for Website & Menus", category: featureCategories[6], description: "High-res printable QR code linking directly to site or menu", price: 30_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "lead-magnet-popup", name: "Exit-Intent Lead Magnet Popup", category: featureCategories[6], description: "Trigger promo popup when visitor moves mouse to exit", price: 60_000, includedIn: [] },
+  { id: "utm-campaign-tracking", name: "UTM Campaign & Referrer Tracker", category: featureCategories[6], description: "Captures ad campaign sources in contact submissions", price: 60_000, includedIn: ["ecommerce", "custom"] },
+  { id: "google-analytics-4", name: "Google Analytics 4 (GA4) Setup", category: featureCategories[7], description: "Track visitors, bounce rates, and traffic sources", price: 50_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "facebook-pixel", name: "Meta (Facebook) Pixel & CAPI", category: featureCategories[7], description: "Track conversions and build custom retargeting audiences", price: 60_000, includedIn: ["ecommerce", "custom"] },
+  { id: "google-tag-manager", name: "Google Tag Manager (GTM) Container", category: featureCategories[7], description: "Centralized tag management for marketing scripts", price: 50_000, includedIn: ["ecommerce", "custom"] },
+  { id: "hotjar-heatmaps", name: "Heatmap & User Session Recording", category: featureCategories[7], description: "Visualize user clicks and scroll depth with Hotjar/Clarity", price: 60_000, includedIn: [] },
+  { id: "speed-caching-cdn", name: "Global CDN & Cache Optimization", category: featureCategories[7], description: "Edge caching for lightning-fast page loading speeds", price: 60_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "lazy-loading", name: "Asset & Script Lazy Loading", category: featureCategories[7], description: "Deferred loading of non-critical assets to boost Core Web Vitals", price: 40_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "conversion-goals-tracking", name: "Custom Form Conversion Goal Tracking", category: featureCategories[7], description: "Track completed purchases or form fills as GA4 conversions", price: 60_000, includedIn: ["ecommerce", "custom"] },
+  { id: "cookie-consent-banner", name: "GDPR / Cookie Privacy Consent Banner", category: featureCategories[7], description: "Compliant consent banner with customizable cookie settings", price: 40_000, includedIn: [] },
+  { id: "uptime-monitoring", name: "24/7 Server Uptime & Alert Setup", category: featureCategories[7], description: "Automated Telegram/email alerts if website goes down", price: 50_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "performance-audit-report", name: "Lighthouse 90+ Performance Tuning", category: featureCategories[7], description: "Guaranteed high Google PageSpeed performance score", price: 80_000, includedIn: ["custom"] },
+  { id: "custom-admin-dashboard", name: "Basic Admin Dashboard", category: featureCategories[8], description: "Overview of orders, inquiries, visitor stats, and updates", price: 180_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "full-admin-dashboard", name: "Full Admin Dashboard", category: featureCategories[8], description: "Advanced controls for orders, users, reporting, and business operations", price: 180_000, includedIn: ["ecommerce", "custom"] },
+  { id: "relational-database", name: "PostgreSQL / Cloud Database Setup", category: featureCategories[8], description: "Scalable relational database schema and hosting setup", price: 150_000, includedIn: ["custom"] },
+  { id: "csv-excel-export", name: "Export Data to CSV / Excel", category: featureCategories[8], description: "One-click export of orders, leads, and customer databases", price: 70_000, includedIn: ["custom"] },
+  { id: "bulk-data-import", name: "Bulk Product / Content Excel Import", category: featureCategories[8], description: "Upload hundreds of items at once via CSV/Excel", price: 90_000, includedIn: ["ecommerce", "custom"] },
+  { id: "file-media-manager", name: "Admin Media & Image Library", category: featureCategories[8], description: "Upload, crop, replace, and organize media in cloud storage", price: 80_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "automated-db-backups", name: "Automated Daily Database Backups", category: featureCategories[8], description: "Scheduled point-in-time cloud backups with easy recovery", price: 70_000, includedIn: ["cms", "ecommerce", "custom"] },
+  { id: "admin-push-notifications", name: "Admin Telegram Alert on New Orders/Leads", category: featureCategories[8], description: "Receive instant notification on your phone when order arrives", price: 60_000, includedIn: ["ecommerce", "custom"] },
+  { id: "maintenance-mode-toggle", name: "Admin Maintenance Mode Switch", category: featureCategories[8], description: "Show friendly under-construction page during updates", price: 40_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "multi-currency-display", name: "Multi-Currency Switcher (MMK / USD / THB)", category: featureCategories[8], description: "Real-time or fixed rate currency converter for prices", price: 80_000, includedIn: [] },
+  { id: "audit-revision-history", name: "Content Revision History & Rollback", category: featureCategories[8], description: "Restore previous versions of edited pages or blog posts", price: 90_000, includedIn: ["custom"] },
+  { id: "deployment", name: "Production Deployment & Launch", category: featureCategories[8], description: "Deploy the website to production and complete launch checks", price: 0, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "workflow-engine", name: "Custom Workflow Automation Engine", category: featureCategories[8], description: "Connect business events into automated multi-step workflows; suggested rate: 150,000 MMK (estimate)", price: 150_000, includedIn: ["custom"] },
+  { id: "ssl-encryption", name: "Free SSL Certificate (HTTPS Encryption)", category: featureCategories[9], description: "End-to-end encryption securing customer data and logins", price: 40_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "ddos-waf-protection", name: "Cloudflare DDoS & Web Application Firewall", category: featureCategories[9], description: "Block malicious bots, brute force, and scraping attacks", price: 60_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "form-recaptcha-turnstile", name: "Spam Defense (Cloudflare Turnstile / Captcha)", category: featureCategories[9], description: "Invisible anti-bot protection on all public forms", price: 40_000, includedIn: ["landing", "portfolio", "cms", "ecommerce", "custom"] },
+  { id: "zapier-make-webhooks", name: "Zapier / Make.com Webhook Integration", category: featureCategories[9], description: "Send form submissions and orders to 5,000+ business apps", price: 80_000, includedIn: ["custom"] },
+  { id: "google-sheets-sync", name: "Live Google Sheets Sync", category: featureCategories[9], description: "Auto-append every website lead/order into a Google Sheet", price: 70_000, includedIn: ["ecommerce", "custom"] },
+  { id: "telegram-bot-integration", name: "Custom Telegram Bot Commands", category: featureCategories[9], description: "Query orders, approve bookings, or check stats via bot", price: 120_000, includedIn: ["custom"] },
+  { id: "sms-otp-gateway", name: "SMS OTP Verification Gateway", category: featureCategories[9], description: "Verify phone numbers via local SMS gateway integration", price: 150_000, includedIn: ["custom"] },
+  { id: "custom-api-endpoint", name: "Custom RESTful API Endpoints", category: featureCategories[9], description: "Connect external mobile apps or third-party platforms", price: 160_000, includedIn: ["custom"] },
+  { id: "terms-privacy-generator", name: "Terms of Service & Privacy Policy Template", category: featureCategories[9], description: "Standard legal compliance pages tailored to business", price: 40_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
+  { id: "domain-dns-management", name: "Custom Domain & DNS Setup Assistance", category: featureCategories[9], description: "Professional DNS routing and custom business domain linking", price: 40_000, includedIn: ["portfolio", "cms", "ecommerce", "custom"] },
 ];
 
 const formatMMK = (amount: number) => `${amount.toLocaleString("en-US")} MMK`;
@@ -157,21 +227,30 @@ const packageForPages = (pages: number): PackageKey => {
 
 function App() {
   const [pageCount, setPageCount] = useState(1);
-  const [selectedProjectTypeId, setSelectedProjectTypeId] = useState("landing");
+  const [selectedProjectTypeId, setSelectedProjectTypeId] = useState<ProjectTypeId>("landing");
   const [clientName, setClientName] = useState("");
   const [contact, setContact] = useState("");
   const [toast, setToast] = useState("");
-  const [selectedFeatureIds, setSelectedFeatureIds] = useState<string[]>([]);
+  const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [featureDropdownOpen, setFeatureDropdownOpen] = useState(false);
 
   const packageKey = packageForPages(pageCount);
   const selectedPackage = packages[packageKey];
   const selectedProjectType = projectTypes.find((type) => type.id === selectedProjectTypeId) ?? projectTypes[0];
-  const selectedFeatures = useMemo(
-    () => featureCatalog.filter((feature) => selectedFeatureIds.includes(feature.id) && !feature.includedFor?.includes(packageKey)),
-    [packageKey, selectedFeatureIds],
+  const selectedPackageId = selectedProjectTypeId;
+  const isFeatureLocked = (feature: FeatureOption) => feature.includedIn.includes(selectedPackageId);
+  const includedFeatures = useMemo(
+    () => featureCatalog.filter(isFeatureLocked),
+    [selectedPackageId],
   );
-  const featureTotal = selectedFeatures.reduce((total, feature) => total + feature.price, 0);
+  const selectedFeatures = useMemo(
+    () => featureCatalog.filter((feature) => !isFeatureLocked(feature) && selectedAddonIds.includes(feature.id)),
+    [selectedPackageId, selectedAddonIds],
+  );
+  const featureTotal = featureCatalog.reduce(
+    (total, feature) => !isFeatureLocked(feature) && selectedAddonIds.includes(feature.id) ? total + feature.price : total,
+    0,
+  );
   const developmentTotal = selectedPackage.price + featureTotal;
   const annualCare = selectedPackage.care.price;
   const grandTotal = developmentTotal + annualCare;
@@ -186,6 +265,9 @@ function App() {
       `Selected package: ${selectedPackage.name} — ${formatMMK(selectedPackage.price)}`,
       `Project type: ${selectedProjectType.label}`,
       `Pages: ${pageCount} ${pageCount === 1 ? "page" : "pages"}`,
+      ...(includedFeatures.length > 0
+        ? ["", "Included functional features (0 MMK):", ...includedFeatures.map((feature) => `- ${feature.name}: Included in package`)]
+        : []),
       ...(selectedFeatures.length > 0
         ? ["", "Selected functional features:", ...selectedFeatures.map((feature) => `- ${feature.name}: ${formatMMK(feature.price)}`), `Feature add-ons total: ${formatMMK(featureTotal)}`]
         : ["", "Selected functional features: None"]),
@@ -196,23 +278,16 @@ function App() {
       `Care includes: ${selectedPackage.care.description}`,
       `First-year grand total: ${formatMMK(grandTotal)}`,
       "",
-      "Feature add-on prices are suggested one-time estimates; final scope and pricing are confirmed with WebDevPort.",
+      "Feature add-on prices follow the supplied list; the workflow engine rate is an estimate. Final scope is confirmed with WebDevPort.",
     ];
     return lines.join("\n");
-  }, [annualCare, clientName, contact, deposit, developmentTotal, featureTotal, grandTotal, pageCount, selectedFeatures, selectedPackage, selectedProjectType]);
+  }, [annualCare, clientName, contact, deposit, developmentTotal, featureTotal, grandTotal, includedFeatures, pageCount, selectedFeatures, selectedPackage, selectedProjectType]);
 
   useEffect(() => {
     if (!toast) return;
     const timeout = window.setTimeout(() => setToast(""), 2800);
     return () => window.clearTimeout(timeout);
   }, [toast]);
-
-  useEffect(() => {
-    setSelectedFeatureIds((current) => current.filter((id) => {
-      const feature = featureCatalog.find((item) => item.id === id);
-      return feature && !feature.includedFor?.includes(packageKey);
-    }));
-  }, [packageKey]);
 
   const selectProjectType = (type: ProjectType) => {
     setSelectedProjectTypeId(type.id);
@@ -235,12 +310,12 @@ function App() {
   const contactReady = clientName.trim().length > 0 && contact.trim().length > 0;
   const encodedQuote = encodeURIComponent(quoteText);
   const toggleFeature = (feature: FeatureOption) => {
-    if (feature.includedFor?.includes(packageKey)) return;
-    setSelectedFeatureIds((current) => current.includes(feature.id)
+    if (isFeatureLocked(feature)) return;
+    setSelectedAddonIds((current) => current.includes(feature.id)
       ? current.filter((id) => id !== feature.id)
       : [...current, feature.id]);
   };
-  const removeFeature = (id: string) => setSelectedFeatureIds((current) => current.filter((item) => item !== id));
+  const removeFeature = (id: string) => setSelectedAddonIds((current) => current.filter((item) => item !== id));
 
   const copyQuote = async () => {
     try {
@@ -363,9 +438,9 @@ function App() {
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <h3 id="feature-selection-title" className="text-sm font-medium text-slate-200">Choose website features</h3>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">Pick useful extras and see their suggested one-time cost in your quote.</p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">Pick features and see their one-time prices added to your quote.</p>
                 </div>
-                <span className="shrink-0 rounded-full border border-blue-300/15 bg-blue-300/[0.06] px-2.5 py-1 text-[10px] font-medium text-blue-200">40 options</span>
+                <span className="shrink-0 rounded-full border border-blue-300/15 bg-blue-300/[0.06] px-2.5 py-1 text-[10px] font-medium text-blue-200">{featureCatalog.length} options</span>
               </div>
               <div className="relative">
                 <button
@@ -387,7 +462,7 @@ function App() {
                 {featureDropdownOpen && (
                   <div id="feature-dropdown" className="absolute left-0 right-0 top-full z-30 mt-2 max-h-[390px] overflow-y-auto rounded-2xl border border-white/10 bg-[#0b111a] p-2 shadow-2xl shadow-black/50">
                     <p className="sticky top-0 z-10 rounded-xl border-b border-white/[0.06] bg-[#0b111a] px-3 py-2 text-[11px] leading-5 text-slate-500">
-                      Suggested one-time prices. Features already included in {selectedPackage.name} are marked.
+                      Listed one-time prices. Features included in {selectedProjectType.label} are locked at 0 MMK.
                     </p>
                     {featureCategories.map((category) => {
                       const categoryFeatures = featureCatalog.filter((feature) => feature.category === category);
@@ -402,20 +477,29 @@ function App() {
                           </summary>
                           <div className="grid gap-1 px-1 pb-2">
                             {categoryFeatures.map((feature) => {
-                              const included = feature.includedFor?.includes(packageKey) ?? false;
-                              const selected = selectedFeatureIds.includes(feature.id) && !included;
+                              const isLocked = isFeatureLocked(feature);
+                              const isChecked = isLocked || selectedAddonIds.includes(feature.id);
                               return (
-                                <label key={feature.id} className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 transition ${included ? "cursor-default bg-emerald-300/[0.035]" : "hover:bg-white/[0.04]"}`}>
+                                <label
+                                  key={feature.id}
+                                  onClick={(event) => { if (isLocked) event.preventDefault(); }}
+                                  className={`flex items-center gap-2.5 rounded-lg border px-2.5 py-2 transition ${isLocked ? "cursor-not-allowed border-emerald-500/30 bg-emerald-950/20" : "cursor-pointer border-transparent hover:bg-white/[0.04]"}`}
+                                >
                                   <input
                                     type="checkbox"
-                                    checked={selected}
-                                    disabled={included}
+                                    checked={isChecked}
+                                    disabled={isLocked}
                                     onChange={() => toggleFeature(feature)}
                                     className="h-4 w-4 shrink-0 rounded border-white/20 bg-[#111a26] accent-emerald-400"
                                   />
-                                  <span className="min-w-0 flex-1 text-xs leading-5 text-slate-300">{feature.name}</span>
-                                  <span className={`shrink-0 text-[10px] font-medium tabular-nums ${included ? "text-emerald-300" : "text-slate-400"}`}>
-                                    {included ? "Included" : formatMMK(feature.price)}
+                                  <span className="min-w-0 flex-1 text-xs leading-5 text-slate-300">
+                                    <span className="block">{feature.name}</span>
+                                    <span className="block text-[10px] leading-4 text-slate-500">{feature.description}</span>
+                                  </span>
+                                  <span className="flex shrink-0 flex-col items-end gap-0.5">
+                                    {isLocked
+                                      ? <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[9px] font-semibold text-emerald-300"><Check size={10} /> Included (0 MMK)</span>
+                                      : <span className="text-[10px] font-medium tabular-nums text-slate-400">{formatMMK(feature.price)}</span>}
                                   </span>
                                 </label>
                               );
@@ -437,7 +521,7 @@ function App() {
                   ))}
                 </div>
               )}
-              <p className="mt-2 text-[10px] leading-4 text-slate-600">These are suggested estimates; WebDevPort will confirm the final scope and price.</p>
+              <p className="mt-2 text-[10px] leading-4 text-slate-600">Feature prices follow the supplied list; the workflow engine rate is an estimate. WebDevPort will confirm the final scope.</p>
             </section>
 
             <div className="my-7 h-px bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" />
