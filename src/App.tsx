@@ -16,7 +16,9 @@ import {
   MessageCircle,
   Minus,
   Plus,
+  RefreshCw,
   Settings2,
+  SlidersHorizontal,
   ShieldCheck,
   Sparkles,
   Zap,
@@ -25,6 +27,7 @@ import {
 
 type PackageKey = "landing" | "standard" | "premium" | "business";
 type ProjectTypeId = "landing" | "portfolio" | "cms" | "ecommerce" | "custom";
+type RequestPath = "website" | "instant-feature" | "custom-system" | "website-update" | "calculator-modification";
 type ProjectType = {
   id: ProjectTypeId;
   key: PackageKey;
@@ -32,6 +35,12 @@ type ProjectType = {
   description: string;
   icon: typeof FileText;
   minPages: number;
+};
+type RequestPathOption = {
+  id: RequestPath;
+  label: string;
+  description: string;
+  icon: typeof FileText;
 };
 type PackageInfo = {
   name: string;
@@ -56,7 +65,15 @@ const projectTypes: ProjectType[] = [
   { id: "portfolio", key: "standard", label: "Company / portfolio", description: "A polished site for your business", icon: Globe2, minPages: 2 },
   { id: "cms", key: "premium", label: "CMS / blog / catalog", description: "Content you can manage yourself", icon: Layers3, minPages: 4 },
   { id: "ecommerce", key: "business", label: "E-commerce / booking / app", description: "A custom system built around you", icon: Code2, minPages: 7 },
-  { id: "custom", key: "business", label: "Custom System", description: "A tailored system for your workflow", icon: Settings2, minPages: 7 },
+  { id: "custom", key: "business", label: "Business package / custom app", description: "A custom-built system in the Business package", icon: Settings2, minPages: 7 },
+];
+
+const requestPaths: RequestPathOption[] = [
+  { id: "website", label: "New website", description: "Choose a package and build your site", icon: Globe2 },
+  { id: "instant-feature", label: "Instant feature", description: "Price individual features for an existing site", icon: Zap },
+  { id: "custom-system", label: "Custom system", description: "Describe your workflow for a scoped quote", icon: Settings2 },
+  { id: "website-update", label: "Update an existing website", description: "Request changes or new functionality", icon: RefreshCw },
+  { id: "calculator-modification", label: "Modify a pricing calculator", description: "Request changes to an existing calculator", icon: SlidersHorizontal },
 ];
 
 const packages: Record<PackageKey, PackageInfo> = {
@@ -226,10 +243,13 @@ const packageForPages = (pages: number): PackageKey => {
 };
 
 function App() {
+  const [requestPath, setRequestPath] = useState<RequestPath>("website");
   const [pageCount, setPageCount] = useState(1);
   const [selectedProjectTypeId, setSelectedProjectTypeId] = useState<ProjectTypeId>("landing");
   const [clientName, setClientName] = useState("");
   const [contact, setContact] = useState("");
+  const [scopeDescription, setScopeDescription] = useState("");
+  const [existingWebsiteUrl, setExistingWebsiteUrl] = useState("");
   const [toast, setToast] = useState("");
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [featureDropdownOpen, setFeatureDropdownOpen] = useState(false);
@@ -238,50 +258,106 @@ function App() {
   const selectedPackage = packages[packageKey];
   const selectedProjectType = projectTypes.find((type) => type.id === selectedProjectTypeId) ?? projectTypes[0];
   const selectedPackageId = selectedProjectTypeId;
-  const isFeatureLocked = (feature: FeatureOption) => feature.includedIn.includes(selectedPackageId);
+  const isFeatureLocked = (feature: FeatureOption) =>
+    requestPath === "website" && feature.includedIn.includes(selectedPackageId);
   const includedFeatures = useMemo(
-    () => featureCatalog.filter(isFeatureLocked),
-    [selectedPackageId],
+    () => requestPath === "website" ? featureCatalog.filter(isFeatureLocked) : [],
+    [requestPath, selectedPackageId],
   );
   const selectedFeatures = useMemo(
-    () => featureCatalog.filter((feature) => !isFeatureLocked(feature) && selectedAddonIds.includes(feature.id)),
-    [selectedPackageId, selectedAddonIds],
+    () => requestPath === "website" || requestPath === "instant-feature"
+      ? featureCatalog.filter((feature) => !isFeatureLocked(feature) && selectedAddonIds.includes(feature.id))
+      : [],
+    [requestPath, selectedPackageId, selectedAddonIds],
   );
   const featureTotal = featureCatalog.reduce(
-    (total, feature) => !isFeatureLocked(feature) && selectedAddonIds.includes(feature.id) ? total + feature.price : total,
+    (total, feature) =>
+      (requestPath === "website" || requestPath === "instant-feature") &&
+      !isFeatureLocked(feature) &&
+      selectedAddonIds.includes(feature.id)
+        ? total + feature.price
+        : total,
     0,
   );
-  const developmentTotal = selectedPackage.price + featureTotal;
-  const annualCare = selectedPackage.care.price;
+  const basePackagePrice = requestPath === "website" ? selectedPackage.price : 0;
+  const developmentTotal = basePackagePrice + featureTotal;
+  const annualCare = requestPath === "website" ? selectedPackage.care.price : 0;
   const grandTotal = developmentTotal + annualCare;
   const deposit = Math.ceil(developmentTotal / 2);
+  const remainingPayment = grandTotal - deposit;
+  const requestPathLabel = requestPaths.find((path) => path.id === requestPath)?.label ?? "New website";
+  const needsScopeDetails = requestPath === "custom-system" ||
+    requestPath === "website-update" ||
+    requestPath === "calculator-modification";
+  const needsExistingWebsiteUrl = requestPath === "website-update" ||
+    requestPath === "calculator-modification";
 
   const quoteText = useMemo(() => {
     const lines = [
       "WEBDEVPORT — WEBSITE PROJECT QUOTE",
       "",
+      `Request type: ${requestPathLabel}`,
       `Client: ${clientName.trim() || "Not provided"}`,
       `Contact: ${contact.trim() || "Not provided"}`,
-      `Selected package: ${selectedPackage.name} — ${formatMMK(selectedPackage.price)}`,
-      `Project type: ${selectedProjectType.label}`,
-      `Pages: ${pageCount} ${pageCount === 1 ? "page" : "pages"}`,
+      ...(needsExistingWebsiteUrl ? [`Existing website URL: ${existingWebsiteUrl.trim() || "Not provided"}`] : []),
+      ...(needsScopeDetails ? [`Requested work: ${scopeDescription.trim() || "Not provided"}`] : []),
+      ...(requestPath === "website"
+        ? [
+          `Selected package: ${selectedPackage.name} — ${formatMMK(selectedPackage.price)}`,
+          `Project type: ${selectedProjectType.label}`,
+          `Pages: ${pageCount} ${pageCount === 1 ? "page" : "pages"}`,
+        ]
+        : []),
       ...(includedFeatures.length > 0
         ? ["", "Included functional features (0 MMK):", ...includedFeatures.map((feature) => `- ${feature.name}: Included in package`)]
         : []),
       ...(selectedFeatures.length > 0
         ? ["", "Selected functional features:", ...selectedFeatures.map((feature) => `- ${feature.name}: ${formatMMK(feature.price)}`), `Feature add-ons total: ${formatMMK(featureTotal)}`]
         : ["", "Selected functional features: None"]),
-      `Included warranty: ${selectedPackage.warranty}-day defect warranty`,
-      `One-time development total: ${formatMMK(developmentTotal)}`,
-      `Payment terms: 50% upfront deposit (${formatMMK(deposit)}) to start, 50% upon demo approval before launch.`,
-      `Included 1-year care: ${selectedPackage.care.name} — ${formatMMK(annualCare)}/year`,
-      `Care includes: ${selectedPackage.care.description}`,
-      `First-year grand total: ${formatMMK(grandTotal)}`,
+      ...(requestPath === "website"
+        ? [
+          `Included warranty: ${selectedPackage.warranty}-day defect warranty`,
+          `One-time development total: ${formatMMK(developmentTotal)}`,
+          `Payment terms: 50% upfront deposit (${formatMMK(deposit)}) to start, 50% upon demo approval before launch.`,
+          `Included 1-year care: ${selectedPackage.care.name} — ${formatMMK(annualCare)}/year`,
+          `Care includes: ${selectedPackage.care.description}`,
+          `First-year grand total: ${formatMMK(grandTotal)}`,
+        ]
+        : requestPath === "instant-feature"
+          ? [
+            `One-time feature estimate: ${formatMMK(developmentTotal)}`,
+            `Deposit: ${formatMMK(deposit)} (50% of selected feature total, rounded up)`,
+            `Remaining payment: ${formatMMK(remainingPayment)}`,
+            "Feature-only requests do not include a website package or annual care.",
+          ]
+          : ["Pricing: Quote required after scope review; no fixed price is shown for this request."]),
       "",
-      "Feature add-on prices follow the supplied list; the workflow engine rate is an estimate. Final scope is confirmed with WebDevPort.",
+      ...(requestPath === "website" || requestPath === "instant-feature"
+        ? ["Feature add-on prices follow the supplied list; the workflow engine rate is an estimate. Final scope is confirmed with WebDevPort."]
+        : []),
     ];
     return lines.join("\n");
-  }, [annualCare, clientName, contact, deposit, developmentTotal, featureTotal, grandTotal, includedFeatures, pageCount, selectedFeatures, selectedPackage, selectedProjectType]);
+  }, [
+    annualCare,
+    clientName,
+    contact,
+    deposit,
+    developmentTotal,
+    existingWebsiteUrl,
+    featureTotal,
+    grandTotal,
+    includedFeatures,
+    needsExistingWebsiteUrl,
+    needsScopeDetails,
+    pageCount,
+    remainingPayment,
+    requestPath,
+    requestPathLabel,
+    scopeDescription,
+    selectedFeatures,
+    selectedPackage,
+    selectedProjectType,
+  ]);
 
   useEffect(() => {
     if (!toast) return;
@@ -307,7 +383,22 @@ function App() {
     const parsed = Number(value);
     if (Number.isFinite(parsed)) updatePageCount(parsed);
   };
-  const contactReady = clientName.trim().length > 0 && contact.trim().length > 0;
+  const isExistingUrlValid = (() => {
+    if (!needsExistingWebsiteUrl || !existingWebsiteUrl.trim()) return !needsExistingWebsiteUrl;
+    try {
+      const url = new URL(existingWebsiteUrl.trim());
+      return url.protocol === "http:" || url.protocol === "https:";
+    } catch {
+      return false;
+    }
+  })();
+  const scopeDetailsReady = !needsScopeDetails ||
+    (scopeDescription.trim().length > 0 && isExistingUrlValid);
+  const quoteReady =
+    clientName.trim().length > 0 &&
+    contact.trim().length > 0 &&
+    scopeDetailsReady &&
+    (requestPath !== "instant-feature" || selectedFeatures.length > 0);
   const encodedQuote = encodeURIComponent(quoteText);
   const toggleFeature = (feature: FeatureOption) => {
     if (isFeatureLocked(feature)) return;
@@ -357,10 +448,48 @@ function App() {
               <div>
                 <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.17em] text-emerald-300">Project builder</p>
                 <h2 className="text-2xl font-semibold tracking-tight text-white">Tell us what you’re building</h2>
-                <p className="mt-2 text-sm text-slate-400">Your package updates automatically as your project grows.</p>
+                <p className="mt-2 text-sm text-slate-400">Choose a package estimate or send us a scoped request.</p>
               </div>
               <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-2xl border border-blue-300/15 bg-blue-300/[0.07] text-blue-200 sm:grid"><Zap size={19} /></span>
             </div>
+
+            <div>
+              <div className="mb-3 flex items-center justify-between">
+                <label className="text-sm font-medium text-slate-200">Choose a project path</label>
+                <span className="text-xs text-slate-500">What can we help with?</span>
+              </div>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {requestPaths.map((path) => {
+                  const Icon = path.icon;
+                  const selected = requestPath === path.id;
+                  return (
+                    <button
+                      type="button"
+                      key={path.id}
+                      onClick={() => setRequestPath(path.id)}
+                      aria-pressed={selected}
+                      className={`group flex min-h-[76px] items-center gap-3 rounded-2xl border p-3.5 text-left transition duration-200 ${
+                        selected
+                          ? "border-cyan-300/40 bg-cyan-300/[0.07]"
+                          : "border-white/[0.07] bg-white/[0.025] hover:border-white/15 hover:bg-white/[0.045]"
+                      }`}
+                    >
+                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${selected ? "bg-cyan-300/15 text-cyan-200" : "bg-white/[0.05] text-slate-400 group-hover:text-slate-200"}`}>
+                        <Icon size={18} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-sm font-semibold ${selected ? "text-white" : "text-slate-200"}`}>{path.label}</span>
+                        <span className="mt-1 block text-xs text-slate-500">{path.description}</span>
+                      </span>
+                      {selected && <CheckCircle2 className="shrink-0 text-cyan-300" size={17} />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {requestPath === "website" && <>
+            <div className="my-7 h-px bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" />
 
             <div>
               <div className="mb-3 flex items-center justify-between">
@@ -431,14 +560,20 @@ function App() {
               />
               <div className="mt-2 flex justify-between text-[11px] text-slate-600"><span>1 page</span><span>5 pages</span><span>10 pages max</span></div>
             </div>
+            </>}
 
+            {(requestPath === "website" || requestPath === "instant-feature") && <>
             <div className="my-7 h-px bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" />
 
             <section aria-labelledby="feature-selection-title">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
-                  <h3 id="feature-selection-title" className="text-sm font-medium text-slate-200">Choose website features</h3>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">Pick features and see their one-time prices added to your quote.</p>
+                  <h3 id="feature-selection-title" className="text-sm font-medium text-slate-200">{requestPath === "instant-feature" ? "Choose instant features" : "Choose website features"}</h3>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    {requestPath === "instant-feature"
+                      ? "Select individual features for an existing website. Listed prices are used; included-package features are priced as standalone work."
+                      : "Pick features and see their one-time prices added to your quote."}
+                  </p>
                 </div>
                 <span className="shrink-0 rounded-full border border-blue-300/15 bg-blue-300/[0.06] px-2.5 py-1 text-[10px] font-medium text-blue-200">{featureCatalog.length} options</span>
               </div>
@@ -452,7 +587,7 @@ function App() {
                 >
                   <span className="flex items-center gap-2.5">
                     <Layers3 size={17} className="shrink-0 text-emerald-300" />
-                    <span className="text-sm font-medium text-slate-200">{selectedFeatures.length ? `${selectedFeatures.length} feature${selectedFeatures.length === 1 ? "" : "s"} selected` : "Select features to add"}</span>
+                    <span className="text-sm font-medium text-slate-200">{selectedFeatures.length ? `${selectedFeatures.length} feature${selectedFeatures.length === 1 ? "" : "s"} selected` : requestPath === "instant-feature" ? "Select instant features" : "Select features to add"}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2 text-xs text-emerald-200">
                     {selectedFeatures.length ? `+${formatMMK(featureTotal)}` : "Browse features"}
@@ -462,7 +597,9 @@ function App() {
                 {featureDropdownOpen && (
                   <div id="feature-dropdown" className="absolute left-0 right-0 top-full z-30 mt-2 max-h-[390px] overflow-y-auto rounded-2xl border border-white/10 bg-[#0b111a] p-2 shadow-2xl shadow-black/50">
                     <p className="sticky top-0 z-10 rounded-xl border-b border-white/[0.06] bg-[#0b111a] px-3 py-2 text-[11px] leading-5 text-slate-500">
-                      Listed one-time prices. Features included in {selectedProjectType.label} are locked at 0 MMK.
+                      {requestPath === "instant-feature"
+                        ? "Listed one-time prices. Selected features are priced as standalone work."
+                        : `Listed one-time prices. Features included in ${selectedProjectType.label} are locked at 0 MMK.`}
                     </p>
                     {featureCategories.map((category) => {
                       const categoryFeatures = featureCatalog.filter((feature) => feature.category === category);
@@ -523,7 +660,9 @@ function App() {
               )}
               <p className="mt-2 text-[10px] leading-4 text-slate-600">Feature prices follow the supplied list; the workflow engine rate is an estimate. WebDevPort will confirm the final scope.</p>
             </section>
+            </>}
 
+            {requestPath === "website" && <>
             <div className="my-7 h-px bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" />
 
             <div className="rounded-2xl border border-blue-300/25 bg-blue-300/[0.045] p-4 sm:p-5">
@@ -547,7 +686,47 @@ function App() {
                 </div>
               </div>
             </div>
+              </>}
 
+              {needsScopeDetails && (
+                <section className="mt-7 rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.035] p-4 sm:p-5" aria-labelledby="scope-details-title">
+                  <h3 id="scope-details-title" className="text-sm font-semibold text-slate-100">{requestPathLabel} details</h3>
+                  <p className="mt-1 text-[11px] leading-5 text-slate-400">Tell us what you need. We’ll review the scope and send a quote; no unapproved fixed price is shown.</p>
+                  {needsExistingWebsiteUrl && (
+                    <label className="mt-4 block">
+                      <span className="mb-1.5 block text-[11px] font-medium text-slate-400">Current website / calculator URL</span>
+                      <input
+                        type="url"
+                        value={existingWebsiteUrl}
+                        onChange={(event) => setExistingWebsiteUrl(event.target.value)}
+                        placeholder="https://example.com"
+                        aria-label="Current website or calculator URL"
+                        className="h-10 w-full rounded-xl border border-white/[0.09] bg-[#0a0f18] px-3 text-sm text-white outline-none focus:border-cyan-300/40"
+                      />
+                    </label>
+                  )}
+                  <label className="mt-4 block">
+                    <span className="mb-1.5 block text-[11px] font-medium text-slate-400">
+                      {requestPath === "custom-system" ? "Describe your system and workflow" : "Describe the changes you want"}
+                    </span>
+                    <textarea
+                      value={scopeDescription}
+                      onChange={(event) => setScopeDescription(event.target.value)}
+                      rows={4}
+                      maxLength={2000}
+                      placeholder={
+                        requestPath === "custom-system"
+                          ? "What should the system help your business do?"
+                          : requestPath === "website-update"
+                            ? "What should be updated, fixed, or added?"
+                            : "What should change in the calculator?"
+                      }
+                      aria-label="Describe requested work"
+                      className="w-full resize-y rounded-xl border border-white/[0.09] bg-[#0a0f18] px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-cyan-300/40"
+                    />
+                  </label>
+                </section>
+              )}
             <div className="my-7 h-px bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" />
 
             <div className="mb-4">
@@ -564,7 +743,19 @@ function App() {
                 <input value={contact} onChange={(event) => setContact(event.target.value)} placeholder="+95 9... or @handle" autoComplete="tel" className="h-11 w-full rounded-xl border border-white/[0.09] bg-[#0a0f18] px-3.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/10" />
               </label>
             </div>
-            {!contactReady && <p className="mt-2.5 text-[11px] text-slate-500">Enter your name and contact details to send a quote directly.</p>}
+            {!quoteReady && (
+              <p className="mt-2.5 text-[11px] text-slate-500">
+                {clientName.trim().length === 0 || contact.trim().length === 0
+                  ? "Enter your name and contact details to send a quote."
+                  : requestPath === "instant-feature" && selectedFeatures.length === 0
+                    ? "Select at least one feature to request an instant feature estimate."
+                    : !scopeDescription.trim()
+                      ? "Describe the requested work before sending."
+                      : needsExistingWebsiteUrl && !isExistingUrlValid
+                        ? "Enter a valid http:// or https:// website URL."
+                        : ""}
+              </p>
+            )}
           </section>
 
           <aside className="lg:sticky lg:top-6">
@@ -578,6 +769,7 @@ function App() {
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-2.5 py-1.5 text-[10px] font-semibold tracking-wide text-emerald-200"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" /> LIVE</span>
                 </div>
+                {requestPath === "website" ? <>
                 <div className="rounded-2xl border border-white/[0.08] bg-[#080d14]/75 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -603,11 +795,25 @@ function App() {
                 <div className="mt-2 flex items-center justify-between rounded-xl bg-white/[0.035] px-3.5 py-3 text-xs">
                   <span className="flex items-center gap-1.5 text-slate-400"><BadgeCheck size={14} className="text-emerald-300" /> Defect warranty</span><span className="font-medium text-slate-200">{selectedPackage.warranty} days included</span>
                 </div>
+                </> : requestPath === "instant-feature" ? (
+                  <div className="rounded-2xl border border-white/[0.08] bg-[#080d14]/75 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-cyan-200">Feature-only estimate</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-300">Select one or more listed features for an existing website. Package features are priced as standalone work.</p>
+                    <p className="mt-3 text-xs text-slate-500">{selectedFeatures.length} feature{selectedFeatures.length === 1 ? "" : "s"} selected</p>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.04] p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-cyan-200">Scope-based quote</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-300">{requestPathLabel}. We’ll review your notes and send a quote; no fixed price is assumed.</p>
+                    {needsExistingWebsiteUrl && existingWebsiteUrl.trim() && <p className="mt-2 break-all text-xs text-slate-500">{existingWebsiteUrl.trim()}</p>}
+                  </div>
+                )}
               </div>
 
               <div className="relative p-5 sm:p-6">
+                {requestPath === "website" ? <>
                 <div className="space-y-3 text-sm">
-                  <div className="flex justify-between gap-3 text-slate-400"><span>Base package</span><span className="shrink-0 tabular-nums text-slate-200">{formatMMK(selectedPackage.price)}</span></div>
+                  <div className="flex justify-between gap-3 text-slate-400"><span>Base package</span><span className="shrink-0 tabular-nums text-slate-200">{formatMMK(basePackagePrice)}</span></div>
                   {selectedFeatures.length > 0 && <div className="flex justify-between gap-3 text-slate-400"><span>Feature add-ons · {selectedFeatures.length}</span><span className="shrink-0 tabular-nums text-slate-200">{formatMMK(featureTotal)}</span></div>}
                   <div className="flex justify-between gap-3 text-slate-400"><span className="max-w-[65%]">{selectedPackage.care.name} · 1 year</span><span className="shrink-0 tabular-nums text-blue-200">+{formatMMK(annualCare)}</span></div>
                   <div className="flex justify-between gap-3 border-t border-white/[0.08] pt-3 text-slate-400"><span>Development total</span><span className="shrink-0 tabular-nums text-slate-200">{formatMMK(developmentTotal)}</span></div>
@@ -627,23 +833,59 @@ function App() {
                   <ShieldCheck className="mt-0.5 shrink-0 text-blue-300" size={15} />
                   <p><span className="font-medium text-slate-200">Payment terms:</span> 50% upfront deposit ({formatMMK(deposit)}) to start, 50% upon demo approval before launch.</p>
                 </div>
+                </> : requestPath === "instant-feature" ? <>
+                  <div className="space-y-2.5 text-sm">
+                    {selectedFeatures.length > 0
+                      ? selectedFeatures.map((feature) => (
+                        <div key={feature.id} className="flex justify-between gap-3 text-slate-400">
+                          <span className="min-w-0">{feature.name}</span>
+                          <span className="shrink-0 tabular-nums text-slate-200">{formatMMK(feature.price)}</span>
+                        </div>
+                      ))
+                      : <p className="text-xs text-slate-500">Choose features to see their prices here.</p>}
+                    <div className="flex justify-between gap-3 border-t border-white/[0.08] pt-3 text-slate-300">
+                      <span>Selected feature total</span>
+                      <span className="shrink-0 tabular-nums">{formatMMK(developmentTotal)}</span>
+                    </div>
+                  </div>
+                  <div className="mt-4 rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.06] p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-medium text-cyan-100">One-time feature estimate</p>
+                        <p className="mt-1 text-[10px] text-slate-500">No package or annual care added</p>
+                      </div>
+                      <p className="text-right text-2xl font-semibold tabular-nums text-white">{formatMMK(developmentTotal)}</p>
+                    </div>
+                  </div>
+                  {selectedFeatures.length > 0 && (
+                    <div className="mt-3 flex gap-2.5 rounded-xl border border-blue-300/10 bg-blue-300/[0.04] p-3 text-[11px] leading-[1.65] text-slate-400">
+                      <ShieldCheck className="mt-0.5 shrink-0 text-blue-300" size={15} />
+                      <p><span className="font-medium text-slate-200">Deposit:</span> {formatMMK(deposit)} (50% of selected feature total). <span className="font-medium text-slate-200">Remaining:</span> {formatMMK(remainingPayment)} after demo approval before launch.</p>
+                    </div>
+                  )}
+                </> : (
+                  <div className="rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.04] p-4">
+                    <p className="text-xs font-semibold text-cyan-100">Pricing after scope review</p>
+                    <p className="mt-1.5 text-[11px] leading-5 text-slate-400">No package, feature, maintenance, or deposit amount is assumed for this request.</p>
+                  </div>
+                )}
 
                 <div className="mt-5 grid gap-2.5">
                   <a
-                    href={contactReady ? `https://t.me/webdevport?text=${encodedQuote}` : undefined}
+                    href={quoteReady ? `https://t.me/webdevport?text=${encodedQuote}` : undefined}
                     target="_blank"
                     rel="noreferrer"
-                    aria-disabled={!contactReady}
-                    onClick={(event) => { if (!contactReady) event.preventDefault(); }}
-                    className={`group flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition ${contactReady ? "bg-[#229ed9] text-white shadow-[0_6px_25px_rgba(34,158,217,0.18)] hover:bg-[#36aee8]" : "cursor-not-allowed bg-slate-700/60 text-slate-400"}`}
+                    aria-disabled={!quoteReady}
+                    onClick={(event) => { if (!quoteReady) event.preventDefault(); }}
+                    className={`group flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition ${quoteReady ? "bg-[#229ed9] text-white shadow-[0_6px_25px_rgba(34,158,217,0.18)] hover:bg-[#36aee8]" : "cursor-not-allowed bg-slate-700/60 text-slate-400"}`}
                   >
                     <MessageCircle size={17} /> Send Quote via Telegram <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                   </a>
                   <a
-                    href={contactReady ? `viber://chat?number=%2B959754957369&text=${encodedQuote}` : undefined}
-                    aria-disabled={!contactReady}
-                    onClick={(event) => { if (!contactReady) event.preventDefault(); }}
-                    className={`flex h-12 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition ${contactReady ? "border-[#8f5be8]/35 bg-[#8f5be8]/10 text-[#d4b8ff] hover:border-[#ad82ff]/55 hover:bg-[#8f5be8]/15" : "cursor-not-allowed border-white/[0.07] bg-white/[0.025] text-slate-500"}`}
+                    href={quoteReady ? `viber://chat?number=%2B959754957369&text=${encodedQuote}` : undefined}
+                    aria-disabled={!quoteReady}
+                    onClick={(event) => { if (!quoteReady) event.preventDefault(); }}
+                    className={`flex h-12 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition ${quoteReady ? "border-[#8f5be8]/35 bg-[#8f5be8]/10 text-[#d4b8ff] hover:border-[#ad82ff]/55 hover:bg-[#8f5be8]/15" : "cursor-not-allowed border-white/[0.07] bg-white/[0.025] text-slate-500"}`}
                   >
                     <MessageCircle size={17} /> Send Quote via Viber
                   </a>
@@ -651,7 +893,13 @@ function App() {
                     <Clipboard size={15} /> Copy quote breakdown
                   </button>
                 </div>
-                <p className="mt-4 text-center text-[10px] leading-4 text-slate-600">Estimate only. Final scope and pricing confirmed with our team.</p>
+                <p className="mt-4 text-center text-[10px] leading-4 text-slate-600">
+                  {requestPath === "website"
+                    ? "Estimate only. Final scope and pricing confirmed with our team."
+                    : requestPath === "instant-feature"
+                      ? "Feature prices are estimates; final compatibility and scope are confirmed with our team."
+                      : "No price is invented for this request. Our team will scope it and provide a quote."}
+                </p>
               </div>
             </div>
 
